@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase';
+import { useParams } from 'react-router-dom';
 
 // Przykładowe 2 chwyty z Twoich danych z Roboflow (przeliczone na procenty)
 const mockHolds = [
@@ -14,8 +15,10 @@ export default function Browse() {
   const [holdRole, setHoldRole] = useState({});
   const [selectedRole, setSelectedRole] = useState('START');
 
+
+   let params = useParams();
     useEffect(() => {
-        async function fetchBoulder(params) {
+        async function fetchBoulder() {
         await supabase.from('walls').select('*').then(({ data, error }) => {console.log(data, error)});    
         }
         fetchBoulder();
