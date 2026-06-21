@@ -1,5 +1,6 @@
 import { use, useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase';
+import { redirect } from 'react-router-dom';
 
 // Przykładowe 2 chwyty z Twoich danych z Roboflow (przeliczone na procenty)
 const mockHolds = [
@@ -42,6 +43,7 @@ export default function Create() {
       boulderid: boulderId,
     }));
     await supabase.from('boulderholds').insert(holds).then(({ data, error }) => {console.log(data, error)});
+    redirect(`/boulder/${boulderId}`)
   };
   const toggleHold = (holdId) => {
 

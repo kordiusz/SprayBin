@@ -10,10 +10,8 @@ const mockHolds = [
 ];
 const roles = ['START', 'HANDS_FEET', 'FEET', 'TOP', 'DELETE'];
 const styles = {'START': 'bg-blue-500', 'HANDS_FEET': 'bg-green-500', 'FEET': 'bg-yellow-500', 'TOP': 'bg-red-500'};
-const WALL_ID = 1; //for now, it should be derived from the parameter to the component
+
 export default function Browse() {
-  // Stan przechowujący chwyty wybrane przez użytkownika do nowego balda
-  const [holdRole, setHoldRole] = useState({});
   const [selectedRole, setSelectedRole] = useState('START');
   const [wallPath, setWallPath] = useState('');
   const [holds, setHolds] = useState([]);
@@ -29,11 +27,11 @@ export default function Browse() {
         async function fetchWallData() {
             let img_path = '';
             let wall_id = 0;
-        await supabase.from('boulders').select('wallid').eq('id', params.boulderid).single().then(({ data, error }) => wall_id = data.wallid);
+        await supabase.from('boulders').select('wallid,name,comment').eq('id', params.boulderid).single().then(({ data, error }) => {wall_id = data.wallid; setName(data.name); setComment(data.comment)});
         await supabase.from('walls').select('img_path').eq('id', wall_id).single().then(({ data, error }) => img_path = data.img_path);
         const path = await supabase.storage.from('walls').getPublicUrl(img_path).data.publicUrl;
         setWallPath(path);
-        await supabase.from('boulderholds').select(`id,holds(x,y,width,height)`).eq('boulderid', params.boulderid).then(({ data, error }) => setHolds(data.map((x) => ({ id: x.id, ...x.holds }))));
+        await supabase.from('boulderholds').select(`id,role,holds(x,y,width,height)`).eq('boulderid', params.boulderid).then(({ data, error }) => setHolds(data.map((x) => ({ id: x.id, role: x.role, ...x.holds }))));
         setWallId(wall_id);
         }
         fetchWallData();
@@ -49,31 +47,11 @@ export default function Browse() {
     }));
     await supabase.from('boulderholds').insert(holds).then(({ data, error }) => {console.log(data, error)});
   };
-  const toggleHold = (holdId) => {
-
-    if (selectedRole === 'DELETE' || selectedRole === holdRole[holdId]) {
-      const updatedHolds = { ...holdRole };
-      delete updatedHolds[holdId];
-      setHoldRole(updatedHolds);
-    } else {
-      setHoldRole({ ...holdRole, [holdId]: selectedRole });
-      //dodac logike zeby byl jeden top i max dwa starty.
-    }};
 
   return (
     <div className="min-h-screen bg-gray-900 text-white p-6 flex flex-col items-center">
-      <h1 className="text-3xl font-bold mb-2">SprayPaste 🧗‍♂️</h1>
-      <p className="text-gray-400 mb-6">Kliknij chwyty, aby ułożyć własny bald.</p>
-      <div className="flex bg-gray-800 p-1 rounded-lg">
-          {roles.map((role) => (
-            <button
-              key={role}
-              onClick={() => setSelectedRole(role)}
-              className={`px-4 py-2 rounded ${role === selectedRole ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}`}>
-              {role}
-            </button>
-          ))}
-        </div>
+      <h1 className="text-3xl font-bold mb-2 text-gray-200 text-current">{name}</h1>
+        <p className="text-gray-400 mb-6">{comment}</p>
       {/* Kontener pozycjonowany relatywnie (Relative) */}
       <div className="relative w-full max-w-xl border-4 border-gray-700 rounded-lg overflow-hidden">
         
@@ -87,14 +65,12 @@ export default function Browse() {
         {/* Mapowanie chwytów z bazy danych */}
         {holds.map((hold) => {
             console.log(hold);
-          const holdtypeStyle = styles[holdRole[hold.id]] || 'bg-gray-500';
-          const isSelected = hold.id in holdRole;
-          const baseStyle = `absolute transform -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white transition-opacity` + (isSelected ? ' opacity-60' : ' opacity-50');
+          const holdtypeStyle = styles[hold.role] || 'bg-gray-500';
+          const baseStyle = `absolute transform -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white transition-opacity opacity-60`;
 
           return (
             <button
               key={hold.id}
-              onClick={() => toggleHold(hold.id)}
               style={{
                 left: `${hold.x * 100}%`,
                 top: `${hold.y * 100}%`,
