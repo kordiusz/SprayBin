@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Create from './pages/Create';
 import Browse from './pages/Browse';
+import { Home } from './pages/Home';
 
 export default function App() {
   return (
@@ -14,8 +15,8 @@ export default function App() {
       <div className="min-h-screen bg-gray-900 text-white">
         <Routes>
           {/* Główna strona: localhost:5173/ */}
-          <Route path="/" element={<Create />} />
-          
+          <Route path="/" element={<Home />} />
+          <Route path="/create/:wallId" element={<Create />} />
           {/* Dynamiczna strona bouldera: localhost:5173/b/123 */}
           {/* Dwukropek oznacza zmienną, którą wyciągamy przez useParams() */}
           <Route path="/boulder/:boulderid" element={<Browse />} />

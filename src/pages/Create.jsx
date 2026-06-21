@@ -1,6 +1,6 @@
 import { use, useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase';
-import { redirect } from 'react-router-dom';
+import { redirect, useNavigate, useParams } from 'react-router-dom';
 
 // Przykładowe 2 chwyty z Twoich danych z Roboflow (przeliczone na procenty)
 const mockHolds = [
@@ -17,19 +17,20 @@ export default function Create() {
   const [selectedRole, setSelectedRole] = useState('START');
   const [wallPath, setWallPath] = useState('');
   const [holds, setHolds] = useState([]);
-  const [wallId, setWallId] = useState(WALL_ID);
+  const [wallId, setWallId] = useState(1);
 
     const [comment, setComment] = useState('');
     const [name, setName] = useState('');
-
+    const navigate = useNavigate();
+    const params = useParams();
     useEffect(() => {
 
         async function fetchWallData() {
         let img_path = '';
-        await supabase.from('walls').select('img_path').eq('id', WALL_ID).then(({ data, error }) => img_path = data[0].img_path);
+        await supabase.from('walls').select('img_path').eq('id', params.wallId).then(({ data, error }) => img_path = data[0].img_path);
         const path = await supabase.storage.from('walls').getPublicUrl(img_path).data.publicUrl;
         setWallPath(path);
-        await supabase.from('holds').select('*').eq('wallid', WALL_ID).then(({ data, error }) => setHolds(data));
+        await supabase.from('holds').select('*').eq('wallid', params.wallId).then(({ data, error }) => setHolds(data));
         }
         fetchWallData();
     },[]);
@@ -43,7 +44,7 @@ export default function Create() {
       boulderid: boulderId,
     }));
     await supabase.from('boulderholds').insert(holds).then(({ data, error }) => {console.log(data, error)});
-    redirect(`/boulder/${boulderId}`)
+    navigate(`/boulder/${boulderId}`);
   };
   const toggleHold = (holdId) => {
 
