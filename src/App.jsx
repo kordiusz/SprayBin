@@ -18,7 +18,7 @@ export default function App() {
           
           {/* Dynamiczna strona bouldera: localhost:5173/b/123 */}
           {/* Dwukropek oznacza zmienną, którą wyciągamy przez useParams() */}
-          <Route path="/b/:id" element={<Browse />} />
+          <Route path="/boulder/:boulderid" element={<Browse />} />
         </Routes>
       </div>
     </BrowserRouter>

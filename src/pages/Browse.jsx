@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase';
 import { useParams } from 'react-router-dom';
 
@@ -10,20 +10,45 @@ const mockHolds = [
 ];
 const roles = ['START', 'HANDS_FEET', 'FEET', 'TOP', 'DELETE'];
 const styles = {'START': 'bg-blue-500', 'HANDS_FEET': 'bg-green-500', 'FEET': 'bg-yellow-500', 'TOP': 'bg-red-500'};
+const WALL_ID = 1; //for now, it should be derived from the parameter to the component
 export default function Browse() {
   // Stan przechowujący chwyty wybrane przez użytkownika do nowego balda
   const [holdRole, setHoldRole] = useState({});
   const [selectedRole, setSelectedRole] = useState('START');
+  const [wallPath, setWallPath] = useState('');
+  const [holds, setHolds] = useState([]);
+  const [wallId, setWallId] = useState();
+
+    const [comment, setComment] = useState('');
+    const [name, setName] = useState('');
 
 
-   let params = useParams();
+    let params = useParams();
     useEffect(() => {
-        async function fetchBoulder() {
-        await supabase.from('walls').select('*').then(({ data, error }) => {console.log(data, error)});    
-        }
-        fetchBoulder();
-    },[]);
 
+        async function fetchWallData() {
+            let img_path = '';
+            let wall_id = 0;
+        await supabase.from('boulders').select('wallid').eq('id', params.boulderid).single().then(({ data, error }) => wall_id = data.wallid);
+        await supabase.from('walls').select('img_path').eq('id', wall_id).single().then(({ data, error }) => img_path = data.img_path);
+        const path = await supabase.storage.from('walls').getPublicUrl(img_path).data.publicUrl;
+        setWallPath(path);
+        await supabase.from('boulderholds').select(`id,holds(x,y,width,height)`).eq('boulderid', params.boulderid).then(({ data, error }) => setHolds(data.map((x) => ({ id: x.id, ...x.holds }))));
+        setWallId(wall_id);
+        }
+        fetchWallData();
+    },[]);
+  const createBoulder = async () => {
+    
+    let boulderId = 0;
+    await supabase.from('boulders').insert({ name: name, comment: comment, wallid: wallId }).select('id').then(({ data, error }) => boulderId = data[0].id);
+    const holds = Object.entries(holdRole).map(([holdId, role]) => ({
+      holdid: parseInt(holdId),
+      role: role,
+      boulderid: boulderId,
+    }));
+    await supabase.from('boulderholds').insert(holds).then(({ data, error }) => {console.log(data, error)});
+  };
   const toggleHold = (holdId) => {
 
     if (selectedRole === 'DELETE' || selectedRole === holdRole[holdId]) {
@@ -54,24 +79,25 @@ export default function Browse() {
         
         {/* Zdjęcie Twojej ściany */}
         <img 
-          src="/spraywall5.jpg" 
+          src={wallPath} 
           alt="Spraywall" 
           className="w-full h-auto block"
         />
 
         {/* Mapowanie chwytów z bazy danych */}
-        {mockHolds.map((hold) => {
+        {holds.map((hold) => {
+            console.log(hold);
           const holdtypeStyle = styles[holdRole[hold.id]] || 'bg-gray-500';
           const isSelected = hold.id in holdRole;
-          const baseStyle = `absolute transform -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white transition-opacity ` + (isSelected ? 'opacity-100' : 'opacity-50');
+          const baseStyle = `absolute transform -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white transition-opacity` + (isSelected ? ' opacity-60' : ' opacity-50');
 
           return (
             <button
               key={hold.id}
               onClick={() => toggleHold(hold.id)}
               style={{
-                left: `${hold.x_center * 100}%`,
-                top: `${hold.y_center * 100}%`,
+                left: `${hold.x * 100}%`,
+                top: `${hold.y * 100}%`,
                 width: `${hold.width * 100}%`,
                 height: `${hold.height * 100}%`,
               }}
@@ -81,18 +107,7 @@ export default function Browse() {
           );
         })}
       </div>
-
-      {/* Panel boczny / dolny podsumowujący stan */}
-      <div className="mt-6 w-full max-w-xl bg-gray-800 p-4 rounded-lg text-center">
-        <p className="mb-2">Wybrane chwyty (ID): </p>
-        <button 
-          className="bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2 px-6 rounded transition-colors disabled:opacity-50"
-          disabled={holdRole.length === 0}
-          onClick={() => alert(`Zapisano bouldera z chwytami: ${holdRole}`)}
-        >
-          Generuj link do balda
-        </button>
-      </div>
+   
     </div>
   );
 }
