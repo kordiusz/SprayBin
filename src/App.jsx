@@ -6,21 +6,21 @@ const mockHolds = [
   { id: 2, x_center: 0.28616, y_center: 0.15381, width: 0.1, height: 0.1 },
   { id: 3, x_center: 0.45500, y_center: 0.55000, width: 0.1, height: 0.1 },
 ];
-const roles = ['START', 'HANDS_FEET', 'FEET', 'TOP', ];
+const roles = ['START', 'HANDS_FEET', 'FEET', 'TOP', 'DELETE'];
+const styles = {'START': 'bg-blue-500', 'HANDS_FEET': 'bg-green-500', 'FEET': 'bg-yellow-500', 'TOP': 'bg-red-500'};
 export default function App() {
   // Stan przechowujący chwyty wybrane przez użytkownika do nowego balda
-  const [selectedHolds, setSelectedHolds] = useState([]);
+  const [selectedHolds, setSelectedHolds] = useState({});
   const [selectedRole, setSelectedRole] = useState('START');
   const toggleHold = (holdId) => {
 
-    if (selectedHolds.includes(holdId)) { 
-      // Jeśli chwyt już był kliknięty -> usuń go
-      setSelectedHolds(selectedHolds.filter((hold) => hold.id !== holdId));
+    if (selectedRole === 'DELETE') {
+      const updatedHolds = { ...selectedHolds };
+      delete updatedHolds[holdId];
+      setSelectedHolds(updatedHolds);
     } else {
-      // Jeśli nie był kliknięty -> dodaj do listy
-      setSelectedHolds([...selectedHolds, {id:holdId, role: selectedRole}]);
-    }
-  };
+      setSelectedHolds({ ...selectedHolds, [holdId]: selectedRole });
+    }};
 
   return (
     <div className="min-h-screen bg-gray-900 text-white p-6 flex flex-col items-center">
@@ -48,7 +48,8 @@ export default function App() {
 
         {/* Mapowanie chwytów z bazy danych */}
         {mockHolds.map((hold) => {
-          const isSelected = selectedHolds.includes(hold.id);
+          const holdtypeStyle = styles[selectedHolds[hold.id]] || 'bg-gray-500';
+          const isSelected = hold.id in selectedHolds;
           return (
             <button
               key={hold.id}
@@ -59,11 +60,7 @@ export default function App() {
                 width: `${hold.width * 100}%`,
                 height: `${hold.height * 100}%`,
               }}
-              className={`absolute w-8 h-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-all
-                ${isSelected 
-                  ? 'border-green-400 bg-green-500/40 scale-110 shadow-[0_0_10px_#4ade80]' 
-                  : 'border-yellow-400 bg-yellow-400/20 hover:bg-yellow-400/50'
-                }`}
+              className={`${holdtypeStyle} absolute transform -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white transition-opacity ` + (isSelected ? 'opacity-100' : 'opacity-50')}
               title={`Chwyt #${hold.id}`}
             />
           );
@@ -72,7 +69,7 @@ export default function App() {
 
       {/* Panel boczny / dolny podsumowujący stan */}
       <div className="mt-6 w-full max-w-xl bg-gray-800 p-4 rounded-lg text-center">
-        <p className="mb-2">Wybrane chwyty (ID): {selectedHolds.join(', ') || 'brak'}</p>
+        <p className="mb-2">Wybrane chwyty (ID): </p>
         <button 
           className="bg-blue-600 hover:bg-blue-500 text-white font-semibold py-2 px-6 rounded transition-colors disabled:opacity-50"
           disabled={selectedHolds.length === 0}
