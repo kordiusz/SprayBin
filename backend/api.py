@@ -8,7 +8,7 @@ from supabase import create_client, Client
 app = Flask(__name__)
 
 # Enable CORS so your React frontend (e.g., http://localhost:3000) can make requests
-CORS(app)
+CORS(app, resources={r"/*": {"origins": "*"}})
 
 load_dotenv()
 
@@ -30,25 +30,23 @@ supabase:Client = create_client(
     supabase_key=SUPABASE_KEY
 )
 
-@app.route('/upload', methods=['POST'])
+@app.route('/upload', methods=['POST', 'OPTIONS'])
 def upload_image():
 
-    if 'image' not in request.files:
-        return jsonify({'error': 'No file part in the request'}), 400
-    
-    file = request.files['image']
+    file = request.files.get('image')
     wall_name = request.form.get('wallName', 'Unnamed Wall')
+
+    print(f"Received upload request for wall: {wall_name}")
     if file.filename == '':
         return jsonify({'error': 'No file selected for uploading'}), 400
     if file and allowed_file(file.filename):
         filename = secure_filename(file.filename)
         file_extension = filename.rsplit('.', 1)[1].lower()
-    random_filename = f"{uuid.uuid4()}{file_extension.lower()}"
-    response = supabase.storage.from_('walls').upload(random_filename, file)
-    if response.get('error'):
-        return jsonify({'error': 'Failed to upload to Supabase Storage'}), 500
-    public_url = supabase.storage.from_('walls').get_public_url(random_filename)
-    wall_record = supabase.table('walls').insert({'image_path': random_filename, 'name': wall_name}).execute()
+    random_filename = f"{uuid.uuid4()}.{file_extension.lower()}"
+    print(f"Generated random filename: {random_filename}")
+    response = supabase.storage.from_('walls').upload(random_filename, file.read())
+    
+    wall_record = supabase.table('walls').insert({'img_path': random_filename, 'name': wall_name}).execute()
     return jsonify({'message': 'File successfully uploaded', 'wall_id': wall_record.data[0]['id']}), 200
 
     

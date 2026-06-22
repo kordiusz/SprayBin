@@ -7,20 +7,22 @@ export function Home() {
     const [wallId, setWallId] = useState('');
     
     const [preview, setPreview] = useState(null);
-  const [name, setName] = useState(null);
+  const [name, setName] = useState('');
+  const [file, setFile] = useState(null);
     const handleFileChange = (event) => {
-        const file = event.target.files[0];
-        if (file) {
+        const file_ = event.target.files[0];
+        if (file_) {
             const reader = new FileReader();
             reader.onload = (e) => {
                 setPreview(e.target.result);
             };
-            reader.readAsDataURL(file);
+            reader.readAsDataURL(file_);
+            setFile(file_);
         }
     };
     const handleAddWall = () => {
       const data = new FormData();
-      data.append('image', preview);
+      data.append('image', file);
       data.append('wallName', name);
       fetch('http://localhost:5000/upload', {
         method: 'POST',
@@ -30,7 +32,8 @@ export function Home() {
 
       .then(data => {
         const newWallId = data.wall_id; 
-        navigate(`/create/${newWallId}`);
+        console.log('Wall uploaded successfully with ID:', newWallId);
+        //navigate(`/create/${newWallId}`);
       })
       .catch(error => {
         console.error('Error uploading wall:', error);
