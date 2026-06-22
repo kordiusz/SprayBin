@@ -2,12 +2,6 @@ import { use, useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase';
 import { useParams } from 'react-router-dom';
 
-// Przykładowe 2 chwyty z Twoich danych z Roboflow (przeliczone na procenty)
-const mockHolds = [
-  { id: 1, x_center: 0.23503, y_center: 0.30005, width: 0.1, height: 0.1 },
-  { id: 2, x_center: 0.28616, y_center: 0.15381, width: 0.1, height: 0.1 },
-  { id: 3, x_center: 0.45500, y_center: 0.55000, width: 0.1, height: 0.1 },
-];
 const roles = ['START', 'HANDS_FEET', 'FEET', 'TOP', 'DELETE'];
 const styles = {'START': 'bg-blue-500', 'HANDS_FEET': 'bg-green-500', 'FEET': 'bg-yellow-500', 'TOP': 'bg-red-500'};
 
@@ -30,6 +24,7 @@ export default function Browse() {
         await supabase.from('boulders').select('wallid,name,comment').eq('id', params.boulderid).single().then(({ data, error }) => {wall_id = data.wallid; setName(data.name); setComment(data.comment)});
         await supabase.from('walls').select('img_path').eq('id', wall_id).single().then(({ data, error }) => img_path = data.img_path);
         const path = await supabase.storage.from('walls').getPublicUrl(img_path).data.publicUrl;
+        console.log(wall_id);
         setWallPath(path);
         await supabase.from('boulderholds').select(`id,role,holds(x,y,width,height)`).eq('boulderid', params.boulderid).then(({ data, error }) => setHolds(data.map((x) => ({ id: x.id, role: x.role, ...x.holds }))));
         setWallId(wall_id);
@@ -50,23 +45,24 @@ export default function Browse() {
 
   return (
     <div className="min-h-screen bg-gray-900 text-white p-6 flex flex-col items-center">
-      <h1 className="text-3xl font-bold mb-2 text-gray-200 text-current">{name}</h1>
-        <p className="text-gray-400 mb-6">{comment}</p>
-      {/* Kontener pozycjonowany relatywnie (Relative) */}
+      <h3 className='p-0 text-gray-500'>name of the problem:</h3>
+      <h2 className="text-3xl font-bold text-gray-200 text-current">{name}</h2>
+      <p className="text-gray-400 m-x-4">{comment}</p>
       <div className="relative w-full max-w-xl border-4 border-gray-700 rounded-lg overflow-hidden">
-        
-        {/* Zdjęcie Twojej ściany */}
-        <img 
-          src={wallPath} 
-          alt="Spraywall" 
-          className="w-full h-auto block"
-        />
+          
+        {wallPath && (
+          <img 
+            src={wallPath} 
+            alt="Spraywall" 
+            className="w-full h-auto block"
+          />
+        )}
 
         {/* Mapowanie chwytów z bazy danych */}
         {holds.map((hold) => {
             console.log(hold);
           const holdtypeStyle = styles[hold.role] || 'bg-gray-500';
-          const baseStyle = `absolute transform -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white transition-opacity opacity-60`;
+          const baseStyle = `absolute rounded-full border-2 border-white transition-opacity opacity-60`;
 
           return (
             <button

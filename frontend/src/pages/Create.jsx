@@ -2,15 +2,10 @@ import { use, useEffect, useState } from 'react';
 import { supabase } from '../utils/supabase';
 import { redirect, useNavigate, useParams } from 'react-router-dom';
 
-// Przykładowe 2 chwyty z Twoich danych z Roboflow (przeliczone na procenty)
-const mockHolds = [
-  { id: 1, x_center: 0.23503, y_center: 0.30005, width: 0.1, height: 0.1 },
-  { id: 2, x_center: 0.28616, y_center: 0.15381, width: 0.1, height: 0.1 },
-  { id: 3, x_center: 0.45500, y_center: 0.55000, width: 0.1, height: 0.1 },
-];
+
 const roles = ['START', 'HANDS_FEET', 'FEET', 'TOP', 'DELETE'];
 const styles = {'START': 'bg-blue-500', 'HANDS_FEET': 'bg-green-500', 'FEET': 'bg-yellow-500', 'TOP': 'bg-red-500'};
-const WALL_ID = 1; //for now, it should be derived from the parameter to the component
+
 export default function Create() {
   // Stan przechowujący chwyty wybrane przez użytkownika do nowego balda
   const [holdRole, setHoldRole] = useState({});
@@ -37,7 +32,7 @@ export default function Create() {
   const createBoulder = async () => {
     
     let boulderId = 0;
-    await supabase.from('boulders').insert({ name: name, comment: comment, wallid: WALL_ID }).select('id').then(({ data, error }) => boulderId = data[0].id);
+    await supabase.from('boulders').insert({ name: name, comment: comment, wallid: params.wallId }).select('id').then(({ data, error }) => boulderId = data[0].id);
     const holds = Object.entries(holdRole).map(([holdId, role]) => ({
       holdid: parseInt(holdId),
       role: role,
@@ -71,21 +66,21 @@ export default function Create() {
             </button>
           ))}
         </div>
-      {/* Kontener pozycjonowany relatywnie (Relative) */}
       <div className="relative w-full max-w-xl border-4 border-gray-700 rounded-lg overflow-hidden">
         
-        {/* Zdjęcie Twojej ściany */}
-        <img 
-          src={wallPath} 
-          alt="Spraywall" 
-          className="w-full h-auto block"
-        />
+        {wallPath && (
+          <img 
+            src={wallPath} 
+            alt="Spraywall" 
+            className="w-full h-auto block"
+          />
+        )}
 
         {/* Mapowanie chwytów z bazy danych */}
         {holds.map((hold) => {
           const holdtypeStyle = styles[holdRole[hold.id]] || 'bg-gray-500';
           const isSelected = hold.id in holdRole;
-          const baseStyle = `absolute transform -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white transition-opacity` + (isSelected ? ' opacity-60' : ' opacity-50');
+          const baseStyle = `absolute rounded-full border-2 border-white transition-opacity` + (isSelected ? ' opacity-60' : ' opacity-50');
 
           return (
             <button

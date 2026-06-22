@@ -7,8 +7,11 @@ export default function App() {
   return (
     <BrowserRouter>
       {/* Tutaj możesz wrzucić elementy, które mają być widoczne na KAŻDEJ podstronie, np. stały Navbar */}
-      <nav className="bg-gray-800 p-4 text-white font-bold border-b border-gray-700">
-        🧗‍♂️ SprayPaste
+      <nav className="bitcount-prop-single-regular text-3xl bg-gray-800 p-2 text-white border-b border-gray-700 items-center justify-center">
+        <div className='flex flex-row items-center justify-center'>
+          <img src='/hold.png' className='pr-2 transform scale-125'/>
+          <div>SprayBin.com</div>
+        </div>
       </nav>
 
       {/* Kontener na podstrony */}
