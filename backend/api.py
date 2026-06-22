@@ -20,7 +20,7 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
 
-model = YOLO('./best.pt')  
+model = YOLO('./freeclimbs_weights.pt')  
 def allowed_file(filename):
     """Check if the file extension is allowed."""
     return '.' in filename and \
