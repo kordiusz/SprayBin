@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Create from './pages/Create';
 import Browse from './pages/Browse';
 import { Home } from './pages/Home';
-
+import { Link } from 'react-router-dom';
 export default function App() {
   return (
     <BrowserRouter>
@@ -10,7 +10,7 @@ export default function App() {
       <nav className="bitcount-prop-single-regular text-3xl bg-gray-800 p-2 text-white border-b border-gray-700 items-center justify-center">
         <div className='flex flex-row items-center justify-center'>
           <img src='/hold.png' className='pr-2 transform scale-125'/>
-          <div>SprayBin.com</div>
+          <Link to='/'>SprayBin.com</Link>
         </div>
       </nav>
 
