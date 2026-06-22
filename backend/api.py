@@ -31,6 +31,35 @@ supabase:Client = create_client(
     supabase_key=SUPABASE_KEY
 )
 
+def get_holds_from_image(img, wall_id):
+    results = model.predict(img)
+
+    holds_to_insert = []
+    for result in results:
+        boxes = result.boxes.xyxy.cpu().numpy()  # Get bounding boxes in xyxy format
+        for box in boxes:
+            x1, y1, x2, y2 = box
+            width = x2 - x1
+            height = y2 - y1
+
+            # Convert to percentage values (0.0 - 1.0)
+            img_width, img_height = img.shape[1], img.shape[0]
+            x_pct = round(x1 / img_width, 5)
+            y_pct = round(y1 / img_height, 5)
+            w_pct = round(width / img_width, 5)
+            h_pct = round(height / img_height, 5)
+
+            hold_data = {
+                "wallid": wall_id,
+                "x": x_pct,
+                "y": y_pct,
+                "width": w_pct,
+                "height": h_pct
+            }
+            holds_to_insert.append(hold_data)
+
+    return holds_to_insert
+
 @app.route('/upload', methods=['POST', 'OPTIONS'])
 def upload_image():
 
