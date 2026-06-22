@@ -10,7 +10,6 @@ export default function Browse() {
   const [wallPath, setWallPath] = useState('');
   const [holds, setHolds] = useState([]);
   const [wallId, setWallId] = useState();
-
     const [comment, setComment] = useState('');
     const [name, setName] = useState('');
     const [copied, setCopied] = useState(false);
@@ -42,7 +41,14 @@ export default function Browse() {
     }));
     await supabase.from('boulderholds').insert(holds).then(({ data, error }) => {console.log(data, error)});
   };
-  const copyLink = async ()=>{
+  const copyBoulderLink = async ()=>{
+    await navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+      
+      // Reset back to original state after 2 seconds
+      setTimeout(() => setCopied(false), 2000);
+  }
+    const copyWallLink = async ()=>{
     await navigator.clipboard.writeText(window.location.href);
     setCopied(true);
       
@@ -85,11 +91,22 @@ export default function Browse() {
           );
         })}
       </div>
+      <div className='flex flex-row bitcount-prop-single-regular gap-2'>
+        <div className=''>
+      <p className='pt-2'>Boulder id: {params.boulderid}</p>
+      <p>Wall id: {wallId}</p>
+        </div>
       <button className='bitcount-prop-single-regular bg-green-500 p-2 rounded mt-2'
-          onClick={copyLink}>
-        Copy Link</button>
-        {copied && <p className='center bitcount-prop-single-regular'>Done!</p>}
-   
+          onClick={copyBoulderLink}>
+        Copy Boulder</button>
+              <button className='bitcount-prop-single-regular bg-green-500 p-2 rounded mt-2'
+          onClick={copyWallLink}>
+        Copy Wall</button>
+      </div>
+      {copied && <p className='center bitcount-prop-single-regular'>Done!</p>}
+        
+
+        
 
     </div>
   );
