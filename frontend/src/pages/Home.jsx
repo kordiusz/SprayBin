@@ -33,7 +33,7 @@ export function Home() {
       .then(data => {
         const newWallId = data.wall_id; 
         console.log('Wall uploaded successfully with ID:', newWallId);
-        //navigate(`/create/${newWallId}`);
+        navigate(`/create/${newWallId}`);
       })
       .catch(error => {
         console.error('Error uploading wall:', error);
