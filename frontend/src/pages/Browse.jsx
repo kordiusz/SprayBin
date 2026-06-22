@@ -13,7 +13,7 @@ export default function Browse() {
 
     const [comment, setComment] = useState('');
     const [name, setName] = useState('');
-
+    const [copied, setCopied] = useState(false);
 
     let params = useParams();
     useEffect(() => {
@@ -42,11 +42,17 @@ export default function Browse() {
     }));
     await supabase.from('boulderholds').insert(holds).then(({ data, error }) => {console.log(data, error)});
   };
-
+  const copyLink = async ()=>{
+    await navigator.clipboard.writeText(window.location.href);
+    setCopied(true);
+      
+      // Reset back to original state after 2 seconds
+      setTimeout(() => setCopied(false), 2000);
+  }
   return (
     <div className="min-h-screen bg-gray-900 text-white p-6 flex flex-col items-center">
-      <h3 className='p-0 text-gray-500'>name of the problem:</h3>
-      <h2 className="text-3xl font-bold text-gray-200 text-current">{name}</h2>
+      <h3 className='p-0 text-gray-400 text-lg bitcount-prop-single-regular'>name of the problem:</h3>
+      <p className="text-3xl font-bold text-gray-200 text-current bitcount-prop-single-regular">{name}</p>
       <p className="text-gray-400 m-x-4">{comment}</p>
       <div className="relative w-full max-w-xl border-4 border-gray-700 rounded-lg overflow-hidden">
           
@@ -79,8 +85,12 @@ export default function Browse() {
           );
         })}
       </div>
-      
+      <button className='bitcount-prop-single-regular bg-green-500 p-2 rounded mt-2'
+          onClick={copyLink}>
+        Copy Link</button>
+        {copied && <p className='center bitcount-prop-single-regular'>Done!</p>}
    
+
     </div>
   );
 }
