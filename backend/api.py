@@ -5,6 +5,7 @@ from flask_cors import CORS
 from werkzeug.utils import secure_filename
 from dotenv import load_dotenv
 from supabase import create_client, Client
+from ultralytics import YOLO
 app = Flask(__name__)
 
 # Enable CORS so your React frontend (e.g., http://localhost:3000) can make requests
@@ -17,7 +18,7 @@ SUPABASE_URL = os.environ.get("SUPABASE_URL")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
 
-
+model = YOLO("best.pt")
 def allowed_file(filename):
     """Check if the file extension is allowed."""
     return '.' in filename and \
