@@ -5,9 +5,9 @@ export function Home() {
 
     const navigate = useNavigate();
     const [wallId, setWallId] = useState('');
-    const handleAddWall = () => {}
+    
     const [preview, setPreview] = useState(null);
-
+  const [name, setName] = useState(null);
     const handleFileChange = (event) => {
         const file = event.target.files[0];
         if (file) {
@@ -18,6 +18,26 @@ export function Home() {
             reader.readAsDataURL(file);
         }
     };
+    const handleAddWall = () => {
+      const data = new FormData();
+      data.append('image', preview);
+      data.append('wallName', name);
+      fetch('http://localhost:5000/upload', {
+        method: 'POST',
+        body: data,
+      })
+      .then(response => response.json())
+
+      .then(data => {
+        const newWallId = data.wall_id; 
+        navigate(`/create/${newWallId}`);
+      })
+      .catch(error => {
+        console.error('Error uploading wall:', error);
+      });
+
+
+    }
   return (
     <div className="min-h-screen bg-gray-900 text-white p-6 flex flex-col items-center">
         <div className="flex flex-row">
@@ -36,7 +56,11 @@ export function Home() {
             <img src={preview} alt="Preview" style={{ width: '100%', maxHeight: '200px', objectFit: 'contain' }} />
           </div>
         )}
+
         {preview && (
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Wall name" className="bg-gray-800 text-white rounded mb-4" />
+        )}
+        {preview && name && (
           <button onClick={() => handleAddWall()} className="bg-blue-300 rounded">Add Wall</button>
         )}
     </div>
