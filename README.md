@@ -10,7 +10,14 @@ Database & Auth: Supabase (PostgreSQL, Storage Buckets, Row Level Security)
 AI/ML Pipeline: YOLOv8 (Ultralytics)
 
 Data Annotation: Roboflow
-
+## Run the thing:
+To run project you have to place .env files directly in backend and frontend catalogues backend/.env and frontend/.env. 
+front:
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+back:
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_KEY=your_supabase_anon_or_service_key
 ## Database structure:
 <img width="1538" height="792" alt="supabase-schema-ehdcwhenqvxfbkbzzlfg" src="https://github.com/user-attachments/assets/17e01ec6-fe35-4854-91f8-c35830c8b8f9" />
 
