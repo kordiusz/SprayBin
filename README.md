@@ -26,7 +26,8 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 SUPABASE_URL=your_supabase_project_url
 SUPABASE_KEY=your_supabase_anon_or_service_key
 ```
-
+## Supabase
+The database structure bellow above it crucial. You also need to have public (permission to insert and select for anonymous users) 'Walls' folder in storage.
 ## Database structure:
 <img width="1538" height="792" alt="supabase-schema-ehdcwhenqvxfbkbzzlfg" src="https://github.com/user-attachments/assets/17e01ec6-fe35-4854-91f8-c35830c8b8f9" />
 
